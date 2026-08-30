@@ -1,6 +1,8 @@
 /*
+ * Stellarium dynamic plug-in template
  * Copyright (C) 2015 Kirill Snezhko
  * Copyright (C) 2018 Alexander Wolf
+ * Copyright (C) 2026 Stellarium Developers
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -20,28 +22,23 @@
 #ifndef DYNAMICPLUGINTEMPLATEWINDOW_HPP
 #define DYNAMICPLUGINTEMPLATEWINDOW_HPP
 
-#include "StelDialog.hpp"
+#include <QDialog>
+#include <memory>
 
-class Ui_dynamicPluginTemplateWindowForm;
-
-class DynamicPluginTemplateWindow : public StelDialog
+namespace Ui
 {
-    Q_OBJECT
+class DynamicPluginTemplateWindow;
+}
 
+//! A plain Qt dialog that requires no private Stellarium GUI headers.
+class DynamicPluginTemplateWindow final : public QDialog
+{
 public:
-    DynamicPluginTemplateWindow();
-    ~DynamicPluginTemplateWindow();
-
-public slots:
-    void retranslate();
-
-protected:
-    void createDialogContent();
+	explicit DynamicPluginTemplateWindow(QWidget* parent = nullptr);
+	~DynamicPluginTemplateWindow() override;
 
 private:
-    Ui_dynamicPluginTemplateWindowForm *ui;
-    DynamicPluginTemplate *dynamicPluginTemplate;
-
+	std::unique_ptr<Ui::DynamicPluginTemplateWindow> ui;
 };
 
 #endif // DYNAMICPLUGINTEMPLATEWINDOW_HPP

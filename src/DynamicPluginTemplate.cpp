@@ -1,7 +1,9 @@
 /*
+ * Stellarium dynamic plug-in template
  * Copyright (C) 2007 Fabien Chereau
  * Copyright (C) 2015 Kirill Snezhko
  * Copyright (C) 2018 Alexander Wolf
+ * Copyright (C) 2026 Stellarium Developers
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -18,22 +20,49 @@
  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
  */
 
-#include "StelApp.hpp"
-#include "StelCore.hpp"
-#include "StelProjector.hpp"
-#include "StelPainter.hpp"
-#include "StelLocaleMgr.hpp"
-#include "StelModuleMgr.hpp"
-
 #include "DynamicPluginTemplate.hpp"
-#include "DynamicPluginTemplateWindow.hpp"
+#include "gui/DynamicPluginTemplateWindow.hpp"
 
 #include <QDebug>
+#include <QString>
 
-/*************************************************************************
- This method is the one called automatically by the StelModuleMgr just 
- after loading the dynamic library
-*************************************************************************/
+DynamicPluginTemplate::DynamicPluginTemplate()
+{
+	setObjectName(QStringLiteral("DynamicPluginTemplate"));
+}
+
+DynamicPluginTemplate::~DynamicPluginTemplate() = default;
+
+void DynamicPluginTemplate::init()
+{
+	qInfo() << "DynamicPluginTemplate initialized with Stellarium"
+	        << getModuleVersion();
+}
+
+void DynamicPluginTemplate::deinit()
+{
+	mainWindow.reset();
+}
+
+bool DynamicPluginTemplate::configureGui(bool visible)
+{
+	// Stellarium also calls configureGui(false) as a capability probe.
+	if (!visible)
+	{
+		if (mainWindow)
+			mainWindow->hide();
+		return true;
+	}
+
+	if (!mainWindow)
+		mainWindow = std::make_unique<DynamicPluginTemplateWindow>();
+
+	mainWindow->show();
+	mainWindow->raise();
+	mainWindow->activateWindow();
+	return true;
+}
+
 StelModule* DynamicPluginTemplatePluginInterface::getStelModule() const
 {
 	return new DynamicPluginTemplate();
@@ -42,72 +71,14 @@ StelModule* DynamicPluginTemplatePluginInterface::getStelModule() const
 StelPluginInfo DynamicPluginTemplatePluginInterface::getPluginInfo() const
 {
 	StelPluginInfo info;
-	info.id = "DynamicPluginTemplate";
-	info.displayedName = N_("Dynamic Plugin Template");
-	info.authors = "Kirill Snezhko, Alexander Wolf";
-	info.contact = "stellarium@googlegroups.com";
-	info.description = N_("Startpoint for the dynamic plugin development.");    
-	info.acknowledgements = N_("Optional acknowledgements...");
-	info.version = DYNAMICPLUGINTEMPLATE_VERSION;
-	info.license = DYNAMICPLUGINTEMPLATE_LICENSE;
+	info.id = QStringLiteral("DynamicPluginTemplate");
+	info.displayedName = QStringLiteral("Dynamic Plugin Template");
+	info.authors = QStringLiteral("Kirill Snezhko, Alexander Wolf");
+	info.contact = QStringLiteral("https://stellarium.org/");
+	info.description = QStringLiteral(
+		"Qt 6/MSVC example built with the standalone Stellarium plug-in SDK.");
+	info.version = QStringLiteral(DYNAMICPLUGINTEMPLATE_VERSION);
+	info.license = QStringLiteral(DYNAMICPLUGINTEMPLATE_LICENSE);
+	info.startByDefault = false;
 	return info;
-}
-
-/*************************************************************************
- Constructor
-*************************************************************************/
-DynamicPluginTemplate::DynamicPluginTemplate()
-{
-	setObjectName("DynamicPluginTemplate");
-	mainWindow = new DynamicPluginTemplateWindow();
-	font.setPixelSize(26);
-}
-
-/*************************************************************************
- Destructor
-*************************************************************************/
-DynamicPluginTemplate::~DynamicPluginTemplate()
-{
-}
-
-/*************************************************************************
- Reimplementation of the getCallOrder method
-*************************************************************************/
-double DynamicPluginTemplate::getCallOrder(StelModuleActionName actionName) const
-{
-	if (actionName==StelModule::ActionDraw)
-		return StelApp::getInstance().getModuleMgr().getModule("LandscapeMgr")->getCallOrder(actionName)+10.;
-	return 0.;
-}
-
-bool DynamicPluginTemplate::configureGui(bool show)
-{
-	if (show)
-		mainWindow->setVisible(true);
-
-	return true;
-}
-
-/*************************************************************************
- Init our module
-*************************************************************************/
-void DynamicPluginTemplate::init()
-{
-	qDebug() << "init called for DynamicPluginTemplate";
-}
-
-void DynamicPluginTemplate::deinit()
-{
-	delete mainWindow;
-}
-
-/*************************************************************************
- Draw our module. This should print "Hello world!" in the main window
-*************************************************************************/
-void DynamicPluginTemplate::draw(StelCore* core)
-{
-	StelPainter painter(core->getProjection2d());
-	painter.setColor(1,1,1,1);
-	painter.setFont(font);
-	painter.drawText(300, 300, "Hello, Dynamic World!");
 }
