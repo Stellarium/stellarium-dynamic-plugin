@@ -1,7 +1,9 @@
 /*
+ * Stellarium dynamic plug-in template
  * Copyright (C) 2007 Fabien Chereau
  * Copyright (C) 2015 Kirill Snezhko
  * Copyright (C) 2018 Alexander Wolf
+ * Copyright (C) 2026 Stellarium Developers
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -22,46 +24,39 @@
 #define DYNAMICPLUGINTEMPLATE_HPP
 
 #include "StelModule.hpp"
-#include <QFont>
-
-class DynamicPluginTemplateWindow; 
-
-//! This is an example of a plug-in which can be dynamically loaded into stellarium
-class DynamicPluginTemplate : public StelModule
-{
-	Q_OBJECT
-public:
-	DynamicPluginTemplate();
-	~DynamicPluginTemplate();
-
-	///////////////////////////////////////////////////////////////////////////
-	// Methods defined in the StelModule class
-	virtual void init();
-	virtual void deinit();
-	virtual void update(double) {;}
-	virtual void draw(StelCore* core);
-	virtual double getCallOrder(StelModuleActionName actionName) const;
-	virtual bool configureGui(bool show);
-private:
-	// Font used for displaying our text
-	QFont font;
-	DynamicPluginTemplateWindow * mainWindow;
-};
-
-
-#include <QObject>
 #include "StelPluginInterface.hpp"
 
-//! This class is used by Qt to manage a plug-in interface
-class DynamicPluginTemplatePluginInterface : public QObject, public StelPluginInterface
+#include <QObject>
+#include <memory>
+
+class DynamicPluginTemplateWindow;
+
+//! Minimal module implemented against the standalone Windows plug-in SDK.
+class DynamicPluginTemplate final : public StelModule
+{
+public:
+	DynamicPluginTemplate();
+	~DynamicPluginTemplate() override;
+
+	void init() override;
+	void deinit() override;
+	bool configureGui(bool visible = true) override;
+
+private:
+	std::unique_ptr<DynamicPluginTemplateWindow> mainWindow;
+};
+
+//! Qt entry point used by Stellarium's dynamic plug-in loader.
+class DynamicPluginTemplatePluginInterface final
+	: public QObject, public StelPluginInterface
 {
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID StelPluginInterface_iid)
 	Q_INTERFACES(StelPluginInterface)
+
 public:
-	virtual StelModule* getStelModule() const;
-	virtual StelPluginInfo getPluginInfo() const;
-	virtual QObjectList getExtensionList() const { return QObjectList(); }
+	StelModule* getStelModule() const override;
+	StelPluginInfo getPluginInfo() const override;
 };
 
 #endif // DYNAMICPLUGINTEMPLATE_HPP

@@ -1,5 +1,8 @@
 /*
+ * Stellarium dynamic plug-in template
  * Copyright (C) 2015 Kirill Snezhko
+ * Copyright (C) 2018 Alexander Wolf
+ * Copyright (C) 2026 Stellarium Developers
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -16,37 +19,14 @@
  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
  */
 
-#include "DynamicPluginTemplate.hpp"
-
 #include "DynamicPluginTemplateWindow.hpp"
 #include "ui_dynamicPluginTemplateWindow.h"
 
-#include "StelApp.hpp"
-#include "StelTranslator.hpp"
-#include "StelLocaleMgr.hpp"
-#include "StelModuleMgr.hpp"
-
-DynamicPluginTemplateWindow::DynamicPluginTemplateWindow()
+DynamicPluginTemplateWindow::DynamicPluginTemplateWindow(QWidget* parent)
+	: QDialog(parent)
+	, ui(std::make_unique<Ui::DynamicPluginTemplateWindow>())
 {
-    ui = new Ui_dynamicPluginTemplateWindowForm();
+	ui->setupUi(this);
 }
 
-DynamicPluginTemplateWindow::~DynamicPluginTemplateWindow()
-{
-    delete ui;
-}
-void DynamicPluginTemplateWindow::retranslate()
-{
-	if (dialog)
-	{
-		ui->retranslateUi(dialog);
-	}
-}
-
-void DynamicPluginTemplateWindow::createDialogContent()
-{
-	ui->setupUi(dialog);
-
-	connect(&StelApp::getInstance(), SIGNAL(languageChanged()), this, SLOT(retranslate()));
-	connect(ui->closeStelWindow, SIGNAL(clicked()), this, SLOT(close()));
-}
+DynamicPluginTemplateWindow::~DynamicPluginTemplateWindow() = default;
